@@ -311,6 +311,8 @@
       "hide3d": "Hide 3D preview",
       "show3d": "Show 3D preview",
       "preview3d": "3D",
+      "typing": "Type",
+      "typingTitle": "Typing test: type along and watch your keyboard react",
       "resetLayout": "Reset to original layout",
       "resetLabel": "Reset",
       "resetTitle": "Reset to original layout?",
@@ -674,6 +676,42 @@
       "loadFailed": "3D preview failed to load",
       "webglError": "WebGL context error. Retry or close the preview.",
       "retry": "Retry"
+    },
+    "typing": {
+      "title": "Typing test",
+      "sources": {
+        "en": "English",
+        "zh": "Chinese",
+        "code": "Code",
+        "custom": "Custom"
+      },
+      "nextPassage": "New text",
+      "restart": "Restart",
+      "hintOn": "Show next-key hint",
+      "hintOff": "Hide next-key hint",
+      "soundOn": "Turn on key sounds",
+      "soundOff": "Turn off key sounds",
+      "exit": "Exit",
+      "inputLabel": "Typing input",
+      "focusPrompt": "Click here or just start typing",
+      "startHint": "The timer starts with your first key",
+      "hintLegend": "The highlighted key is the next one to press; the opposite Shift lights up when needed",
+      "imeHint": "Use a Chinese IME; text is checked once committed, and the pinyin being composed is underlined",
+      "wpm": "WPM",
+      "cpm": "CPM",
+      "accuracy": "Accuracy",
+      "time": "Time",
+      "keystrokes": "Correct / total",
+      "perfect": "Flawless, no missed keys!",
+      "topMisses": "Most missed:",
+      "heatmapHint": "Deeper red on the keyboard means more misses",
+      "again": "Try again",
+      "custom": {
+        "title": "Custom practice text",
+        "description": "Paste any text, including Chinese, English, or code. Line breaks are kept and common indentation is removed.",
+        "placeholder": "Paste or type the text you want to practice…",
+        "start": "Start"
+      }
     },
     "errors": {
       "parseFailed": "Failed to parse the file. Please choose a valid JSON file.",

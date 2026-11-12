@@ -13,6 +13,7 @@ import { LocaleToggle } from "@/components/i18n/LocaleSwitcher"
 import { ThemeToggle } from "@/components/layouts/ThemeToggle"
 import { LogoIcon } from "@/components/layouts/Logo"
 import { useDesignUIStore, useTemporalDesignStore, type CanvasImageElement } from "@/modules/design/store/designUiStore"
+import { useTypingStore } from "@/modules/design/store/typingStore"
 import { getLayoutData } from "@/modules/design/data/layouts"
 import {
   flattenLayout,
@@ -60,6 +61,7 @@ const Keycap3DPreview = dynamic(
 // ─── 常量 ──────────────────────────────────────────────
 const ART_PAD = DESIGN_ART_PAD // 画板内边距（与 3D 投影规格共用）
 const KEYBOARD_CASE_RADIUS = 8
+const NO_PRESSED_KEYS: string[] = []
 
 function KeyboardCase2D({
   keys,
@@ -243,7 +245,11 @@ function KeyboardTemplate({
   const fontFamily = useDesignUIStore((s) => s.fontFamily)
   const fontWeight = useDesignUIStore((s) => s.fontWeight)
   const fontStyle = useDesignUIStore((s) => s.fontStyle)
-  const pressedKeyIds = useDesignUIStore((s) => s.pressedKeyIds)
+  // 试打时 2D 画布被覆盖，不跟随按键重渲染
+  const typingOpen = useTypingStore((s) => s.open)
+  const pressedKeyIds = useDesignUIStore((s) =>
+    typingOpen ? NO_PRESSED_KEYS : s.pressedKeyIds,
+  )
 
   const globalDistributedColors = useMemo(
     () =>
@@ -409,6 +415,7 @@ export function DesignCanvas() {
   const preview3dHeight = useDesignUIStore((s) => s.preview3dHeight)
   const setPreview3dHeight = useDesignUIStore((s) => s.setPreview3dHeight)
   const hydratePreview3dHeight = useDesignUIStore((s) => s.hydratePreview3dHeight)
+  const typingOpen = useTypingStore((s) => s.open)
 
   // 客户端恢复预览高度，避免 SSR hydration mismatch
   useEffect(() => {
@@ -492,7 +499,7 @@ export function DesignCanvas() {
 
       const tag = (e.target as HTMLElement).tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
-      if (keycapEditTarget) return
+      if (keycapEditTarget || useTypingStore.getState().open) return
 
       if (e.key === "Delete" || e.key === "Backspace") {
         const { selectedElementId: eid } = useDesignUIStore.getState()
@@ -716,7 +723,8 @@ export function DesignCanvas() {
         onAfterImport={clearTemporalHistory}
       />
 
-      {show3dPreview && (
+      {/* 试打模式自带 3D 场景，避免同时存在两个 WebGL 上下文 */}
+      {show3dPreview && !typingOpen && (
         <div
           className="relative w-full shrink-0"
           style={{ height: preview3dHeight }}

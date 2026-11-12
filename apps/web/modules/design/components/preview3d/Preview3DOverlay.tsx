@@ -46,7 +46,8 @@ interface Preview3DOverlayProps {
   exporting?: boolean
   onResetCamera: () => void
   onTopView: () => void
-  onCollapse: () => void
+  /** 不传则不显示收起按钮 */
+  onCollapse?: () => void
   onExportPng?: () => void
   showCase: boolean
   onToggleCase: () => void
@@ -173,19 +174,21 @@ export function Preview3DOverlay({
         </div>
       </div>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="absolute bottom-3 right-3 z-10 size-7 border border-border bg-popover/80 text-foreground backdrop-blur-sm"
-        title={t("collapse")}
-        onClick={(e) => {
-          e.stopPropagation()
-          onCollapse()
-        }}
-      >
-        <ChevronUp className="size-3.5" />
-      </Button>
+      {onCollapse && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="absolute bottom-3 right-3 z-10 size-7 border border-border bg-popover/80 text-foreground backdrop-blur-sm"
+          title={t("collapse")}
+          onClick={(e) => {
+            e.stopPropagation()
+            onCollapse()
+          }}
+        >
+          <ChevronUp className="size-3.5" />
+        </Button>
+      )}
     </>
   )
 }

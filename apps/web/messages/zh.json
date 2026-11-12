@@ -311,6 +311,8 @@
       "hide3d": "关闭 3D 预览",
       "show3d": "显示 3D 预览",
       "preview3d": "3D",
+      "typing": "试打",
+      "typingTitle": "试打模式：照着文字打字，实时看键盘效果",
       "resetLayout": "重置为原始布局",
       "resetLabel": "重置",
       "resetTitle": "重置为原始布局？",
@@ -674,6 +676,42 @@
       "loadFailed": "3D 预览加载失败",
       "webglError": "WebGL 上下文异常，请重试或关闭预览。",
       "retry": "重试"
+    },
+    "typing": {
+      "title": "试打模式",
+      "sources": {
+        "en": "英文",
+        "zh": "中文",
+        "code": "代码",
+        "custom": "自定义"
+      },
+      "nextPassage": "换一段",
+      "restart": "重新开始",
+      "hintOn": "显示下一键提示",
+      "hintOff": "隐藏下一键提示",
+      "soundOn": "开启按键音",
+      "soundOff": "关闭按键音",
+      "exit": "退出",
+      "inputLabel": "试打输入",
+      "focusPrompt": "点击这里或直接开始打字",
+      "startHint": "按下第一个键开始计时",
+      "hintLegend": "键盘上高亮的是下一个要按的键，需要 Shift 时会同时提示另一侧 Shift",
+      "imeHint": "请使用中文输入法，候选词上屏后判定；拼写中的拼音会以下划线显示",
+      "wpm": "WPM",
+      "cpm": "字/分",
+      "accuracy": "准确率",
+      "time": "用时",
+      "keystrokes": "正确/总击键",
+      "perfect": "全部正确，没有出错的键！",
+      "topMisses": "最常出错：",
+      "heatmapHint": "键盘上红色越深表示错得越多",
+      "again": "再来一次",
+      "custom": {
+        "title": "自定义练习文本",
+        "description": "粘贴任意文字，支持中文、英文和代码，会保留换行并自动去掉公共缩进。",
+        "placeholder": "在这里粘贴或输入要练习的内容…",
+        "start": "开始练习"
+      }
     },
     "errors": {
       "parseFailed": "文件解析失败，请确认选择的是有效的 JSON 文件。",

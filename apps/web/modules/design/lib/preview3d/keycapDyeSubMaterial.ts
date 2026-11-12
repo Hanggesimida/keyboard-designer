@@ -7,6 +7,7 @@
 
 import {
   ClampToEdgeWrapping,
+  Color,
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix3,
@@ -23,6 +24,7 @@ import {
   materialSurfaceFinish,
   type MaterialSettings,
 } from "@/modules/design/lib/design/materials"
+import type { KeyEmphasis } from "./types"
 
 /** 场景级共享的贴花 uniform（多颗键帽引用同一对象） */
 export interface SharedDyeSubUniforms {
@@ -248,12 +250,20 @@ void main() {
   return mat
 }
 
+const emphasisColor = new Color()
+
+/** 强调优先于选中：本体色向强调色混合并叠加 emissive */
 export function syncDyeSubAppearance(
   material: MeshPhysicalMaterial,
-  opts: { color: string; selected: boolean },
+  opts: { color: string; selected: boolean; emphasis?: KeyEmphasis | null },
 ): void {
   material.color.set(opts.color)
-  if (opts.selected) {
+  if (opts.emphasis) {
+    emphasisColor.set(opts.emphasis.color)
+    material.color.lerp(emphasisColor, opts.emphasis.mix)
+    material.emissive.copy(emphasisColor)
+    material.emissiveIntensity = opts.emphasis.glow
+  } else if (opts.selected) {
     material.emissive.set("#5b8def")
     material.emissiveIntensity = 0.35
   } else {

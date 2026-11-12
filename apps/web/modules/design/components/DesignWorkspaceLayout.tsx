@@ -10,7 +10,9 @@ import { DesignSidebarRight } from "./sidebar/SidebarRight"
 import { SidebarResizeHandle } from "./sidebar/SidebarResizeHandle"
 import { DesignCanvas } from "./canvas/DesignCanvas"
 import { DesignLoadingScreen } from "./DesignLoadingScreen"
+import { TypingPractice } from "./typing/TypingPractice"
 import { useTemporalDesignStore } from "@/modules/design/store/designUiStore"
+import { useTypingStore } from "@/modules/design/store/typingStore"
 import { useLoadDesignFromUrl } from "@/modules/design/hooks/useLoadDesignFromUrl"
 import { usePhysicalKeyPress } from "@/modules/design/hooks/usePhysicalKeyPress"
 import { useResizableWidth } from "@/modules/design/hooks/useResizableWidth"
@@ -90,6 +92,7 @@ export function DesignWorkspaceLayout() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (useTypingStore.getState().open) return
 
       const ctrl = e.ctrlKey || e.metaKey
       if (!ctrl) return
@@ -164,6 +167,9 @@ export function DesignWorkspaceLayout() {
             onDoubleClick={rightSidebar.onDoubleClick}
           />
         </div>
+
+        {/* 试打模式（全屏覆盖） */}
+        <TypingPractice />
 
         {/* 初始加载进度条 */}
         <DesignLoadingScreen />

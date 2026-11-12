@@ -3,10 +3,13 @@
 import { useEffect } from "react"
 import { getLayoutData } from "@/modules/design/data/layouts"
 import { codeToKeyId } from "@/modules/design/lib/design/physicalKeyMap"
+import { TYPING_INPUT_ATTR } from "@/modules/design/lib/typing/keyStroke"
 import { useDesignUIStore } from "@/modules/design/store/designUiStore"
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
+  // 试打输入框需要键盘联动
+  if (target.hasAttribute(TYPING_INPUT_ATTR)) return false
   const tag = target.tagName
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true
   return target.isContentEditable
@@ -17,7 +20,7 @@ function layoutHasKey(templateId: string, keyId: string): boolean {
   return layout.rows.some((row) => row.keys.some((k) => k.keyId === keyId))
 }
 
-/** 真实键盘按下时写入 pressedKeyIds；输入框与键帽编辑弹窗内忽略。 */
+/** 真实键盘按下时写入 pressedKeyIds；输入框（试打输入框除外）与键帽编辑弹窗内忽略。 */
 export function usePhysicalKeyPress() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

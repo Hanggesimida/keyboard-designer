@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react"
 import { useTranslations } from "next-intl"
-import { Undo2, Redo2, RotateCcw, FileImage, FileCode2, FileJson2, FolderOpen, Wrench, Boxes, AlertTriangle } from "lucide-react"
+import { Undo2, Redo2, RotateCcw, FileImage, FileCode2, FileJson2, FolderOpen, Wrench, Boxes, AlertTriangle, Keyboard } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Separator } from "@workspace/ui/components/separator"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -27,6 +27,7 @@ import {
   type ImportPayload,
 } from "@/modules/design/lib/design/exportArtboard"
 import { useDesignUIStore } from "@/modules/design/store/designUiStore"
+import { useTypingStore } from "@/modules/design/store/typingStore"
 import { normalizeDesignColorFields } from "@/modules/design/lib/design/normalizeKeycapColors"
 import { getCurrentLayoutRevision } from "@/modules/design/lib/design/layoutRevision"
 import { generateJig } from "@/lib/export"
@@ -136,6 +137,7 @@ export function CanvasToolbar({
   const [exporting, setExporting] = useState<ExportingFormat>(null)
   const show3dPreview = useDesignUIStore((s) => s.show3dPreview)
   const toggleShow3dPreview = useDesignUIStore((s) => s.toggleShow3dPreview)
+  const openTyping = useTypingStore((s) => s.setOpen)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -280,6 +282,21 @@ export function CanvasToolbar({
       >
         <Boxes className="size-3.5" />
         <ToolbarLabel>{t("toolbar.preview3d")}</ToolbarLabel>
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        title={t("toolbar.typingTitle")}
+        className={toolbarBtnClass}
+        onClick={(e) => {
+          e.stopPropagation()
+          openTyping(true)
+        }}
+      >
+        <Keyboard className="size-3.5" />
+        <ToolbarLabel>{t("toolbar.typing")}</ToolbarLabel>
       </Button>
 
       <ToolbarSeparator />

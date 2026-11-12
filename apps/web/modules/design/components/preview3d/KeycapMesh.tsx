@@ -152,6 +152,7 @@ export function KeycapMesh({
     syncDyeSubAppearance(material, {
       color: previewKey.color,
       selected: previewKey.selected,
+      emphasis: previewKey.emphasis,
     })
     syncKeycapMaterialSurface(material, materialSettings, woodMap)
     invalidate()
@@ -162,6 +163,7 @@ export function KeycapMesh({
     materialSettings,
     previewKey.color,
     previewKey.selected,
+    previewKey.emphasis,
     woodMap,
   ])
 

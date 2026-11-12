@@ -12,6 +12,16 @@ import type {
   ResolvedPaint,
 } from "@/modules/design/lib/design/gradientUtils"
 
+/** 键帽临时强调（试打的下一键提示、出错热力图） */
+export interface KeyEmphasis {
+  /** hex */
+  color: string
+  /** 本体色向强调色混合比例 0–1（浅色键帽也能看清） */
+  mix: number
+  /** emissive 强度 */
+  glow: number
+}
+
 /** 与 React / Zustand / Three 无关的单键预览数据 */
 export interface PreviewKey {
   id: string
@@ -38,6 +48,7 @@ export interface PreviewKey {
   selected: boolean
   /** 真实键盘按下 */
   pressed: boolean
+  emphasis: KeyEmphasis | null
   visible: boolean
 }
 
@@ -172,6 +183,8 @@ export interface PreviewDesignStateInput {
   selectedKeycapIds: ReadonlyArray<string>
   /** 真实键盘当前按下的键帽 id */
   pressedKeyIds?: ReadonlyArray<string>
+  /** keyId → 临时强调 */
+  keyEmphasis?: Readonly<Record<string, KeyEmphasis>>
   /** 画布图片元素（含 clipToKeycaps） */
   canvasElements?: ReadonlyArray<{
     id: string

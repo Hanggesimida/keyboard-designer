@@ -14,7 +14,10 @@ import { CAMERA_FOV_DEG } from "@/modules/design/lib/preview3d/constants"
 import { buildPreviewSceneModel } from "@/modules/design/lib/preview3d/buildPreviewSceneModel"
 import { exportPreview3dPng } from "@/modules/design/lib/preview3d/exportPreviewPng"
 import type { CameraView } from "@/modules/design/lib/preview3d/cameraFit"
-import type { PreviewDesignStateInput } from "@/modules/design/lib/preview3d/types"
+import type {
+  KeyEmphasis,
+  PreviewDesignStateInput,
+} from "@/modules/design/lib/preview3d/types"
 import { useSpacePressed } from "@/modules/design/hooks/useSpacePressed"
 import { Keyboard3DScene } from "./Keyboard3DScene"
 import { preloadKeycapProfile } from "./KeycapMesh"
@@ -39,8 +42,20 @@ function SceneReady({
   return null
 }
 
+const NO_SELECTION: readonly string[] = []
+
+interface Keycap3DPreviewProps {
+  /** typing：试打模式，只读展示（无选中/编辑、无收起按钮） */
+  variant?: "editor" | "typing"
+  keyEmphasis?: Readonly<Record<string, KeyEmphasis>>
+}
+
 /** 3D 预览 Canvas；关闭时由父级卸载以停止渲染循环。 */
-export function Keycap3DPreview() {
+export function Keycap3DPreview({
+  variant = "editor",
+  keyEmphasis,
+}: Keycap3DPreviewProps = {}) {
+  const isTyping = variant === "typing"
   const [canvasKey, setCanvasKey] = useState(0)
   const [ready, setReady] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -109,8 +124,9 @@ export function Keycap3DPreview() {
       })),
       activeLayerId: storeSlice.activeLayerId,
       layerKeycapOverrides: storeSlice.layerKeycapOverrides,
-      selectedKeycapIds: storeSlice.selectedKeycapIds,
+      selectedKeycapIds: isTyping ? NO_SELECTION : storeSlice.selectedKeycapIds,
       pressedKeyIds: storeSlice.pressedKeyIds,
+      keyEmphasis,
       canvasElements: storeSlice.canvasElements.filter(
         (el): el is Extract<typeof el, { type: "image" }> => el.type === "image",
       ),
@@ -121,7 +137,7 @@ export function Keycap3DPreview() {
       getLayoutData(designSnapshot.templateId),
       designSnapshot,
     )
-  }, [storeSlice])
+  }, [isTyping, keyEmphasis, storeSlice])
 
   const markPending = useCallback(() => setReady(false), [])
   const markReady = useCallback(() => setReady(true), [])
@@ -234,7 +250,7 @@ export function Keycap3DPreview() {
             cursor: isSpacePressed ? "grab" : undefined,
           }}
           onCreated={handleCreated}
-          onPointerMissed={handlePointerMissed}
+          onPointerMissed={isTyping ? undefined : handlePointerMissed}
         >
           <Suspense fallback={<SceneReady onPending={markPending} />}>
             <Keyboard3DScene
@@ -246,8 +262,8 @@ export function Keycap3DPreview() {
               caseMaterial={caseMaterial}
               keycapMaterial={keycapMaterial}
               lightingSettings={lightingSettings}
-              onSelectKeycap={handleSelectKeycap}
-              onEnterKeycapEdit={handleEnterKeycapEdit}
+              onSelectKeycap={isTyping ? undefined : handleSelectKeycap}
+              onEnterKeycapEdit={isTyping ? undefined : handleEnterKeycapEdit}
             />
             <SceneReady onPending={markPending} onReady={markReady} />
           </Suspense>
@@ -258,7 +274,7 @@ export function Keycap3DPreview() {
           exporting={exporting}
           onResetCamera={() => applyCameraView("fit")}
           onTopView={() => applyCameraView("top")}
-          onCollapse={() => setShow3dPreview(false)}
+          onCollapse={isTyping ? undefined : () => setShow3dPreview(false)}
           onExportPng={handleExportPng}
           showCase={show3dCase}
           onToggleCase={toggleShow3dCase}

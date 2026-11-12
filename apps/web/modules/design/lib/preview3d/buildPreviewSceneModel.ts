@@ -100,6 +100,7 @@ export function buildPreviewSceneModel(
       labelsHidden: appearance.labelsHidden,
       selected: selected.has(key.keyId),
       pressed: pressed.has(key.keyId),
+      emphasis: designState.keyEmphasis?.[key.keyId] ?? null,
       visible: appearance.visible,
     }
   })
@@ -170,6 +171,9 @@ export function buildPreviewSceneModel(
 
   const selectionRevision = designState.selectedKeycapIds.join(",")
   const pressedRevision = (designState.pressedKeyIds ?? []).join(",")
+  const emphasisRevision = Object.entries(designState.keyEmphasis ?? {})
+    .map(([id, e]) => `${id}:${e.color}:${e.mix}:${e.glow}`)
+    .join(",")
   const missingRevision = missingModels.join(",")
 
   return {
@@ -181,6 +185,6 @@ export function buildPreviewSceneModel(
     missingModels,
     imageProjectionAtlas,
     legendAtlas,
-    revision: `${geometryRevision}#${appearanceRevision}#${selectionRevision}#${pressedRevision}#${missingRevision}#${imageProjectionAtlas.revision}#${legendAtlas.revision}`,
+    revision: `${geometryRevision}#${appearanceRevision}#${selectionRevision}#${pressedRevision}#${emphasisRevision}#${missingRevision}#${imageProjectionAtlas.revision}#${legendAtlas.revision}`,
   }
 }

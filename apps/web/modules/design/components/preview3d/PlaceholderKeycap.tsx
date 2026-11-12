@@ -37,6 +37,7 @@ export function PlaceholderKeycap({ previewKey, onSelect, onEnterEdit }: Placeho
   const [sx, sz] = previewKey.sizeU
   const color = previewKey.color || PLACEHOLDER_COLOR
   const selected = previewKey.selected
+  const emphasis = previewKey.emphasis
   const [x, y, z] = previewKey.position
   const targetY = previewKey.pressed ? y - KEYCAP_PRESS_TRAVEL_U : y
 
@@ -63,14 +64,14 @@ export function PlaceholderKeycap({ previewKey, onSelect, onEnterEdit }: Placeho
   }, [material])
 
   useEffect(() => {
-    syncDyeSubAppearance(material, { color, selected })
-    if (!selected) {
+    syncDyeSubAppearance(material, { color, selected, emphasis })
+    if (!selected && !emphasis) {
       // 占位未选中时保留微弱暖色 emissive，与旧视觉接近
       material.emissive.set("#664400")
       material.emissiveIntensity = 0.15
     }
     invalidate()
-  }, [invalidate, material, color, selected, sx, sz])
+  }, [invalidate, material, color, selected, emphasis, sx, sz])
 
   useEffect(() => {
     invalidate()
