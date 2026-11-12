@@ -64,7 +64,7 @@ apps/web/
 └── public/                     # Images, display fonts, models
 ```
 
-Auth, profile, admin, and checkout routes still exist under `app/` but redirect to `/design` (and `/zh/design`). To restore the backend, see [legacy/README.md](../../legacy/README.md).
+Old auth, profile, admin, and checkout URLs redirect to `/design` (and `/zh/design`) via `next.config.mjs`. The removed full-stack code is archived at the git tag `v0-fullstack-archive`.
 
 ---
 

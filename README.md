@@ -65,10 +65,10 @@ keyboard-designer/
 │   ├── ui/                  # Shared shadcn/ui components and styles
 │   ├── eslint-config/       # Shared ESLint config
 │   └── typescript-config/   # Shared TypeScript config
-└── legacy/                  # Retired NestJS API and Docker stack
+└── artifacts/               # Blender sources and video assets
 ```
 
-A former NestJS backend (auth, cloud designs, orders, payments, admin) is kept under [`legacy/`](legacy/README.md). The default install, dev server, and production build never load it. Restore it only if you need that stack — there is no product-mode flag.
+A former NestJS backend (auth, cloud designs, orders, payments, admin) and its frontend pages have been removed from this repository. The last full-stack snapshot is archived at the git tag `v0-fullstack-archive`.
 
 Web-app details live in [`apps/web/README.md`](apps/web/README.md).
 

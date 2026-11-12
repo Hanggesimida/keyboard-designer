@@ -14,14 +14,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.9.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@tanstack/react-query": "^5.106.0",
-    "@tanstack/react-table": "^9.3.1",
     "@workspace/ui": "workspace:*",
     "colord": "^2.10.0",
-    "date-fns": "^4.4.0",
     "lucide-react": "^1.69.0",
     "nanoid": "^6.0.2",
     "next": "16.4.5",
@@ -30,9 +26,7 @@
     "opentype.js": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.91.0",
     "three": "^0.187.0",
-    "zod": "^4.6.7",
     "zundo": "^2.3.0",
     "zustand": "^5.0.16"
   },

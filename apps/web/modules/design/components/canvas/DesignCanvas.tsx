@@ -34,14 +34,10 @@ import { useViewport } from "@/modules/design/hooks/useViewport"
 import { usePanInteraction } from "@/modules/design/hooks/usePanInteraction"
 import { useMarqueeSelection } from "@/modules/design/hooks/useMarqueeSelection"
 import { useDesignCanvasContextMenu } from "@/modules/design/hooks/useDesignCanvasContextMenu"
-import { useAutoExport } from "@/modules/design/hooks/useAutoExport"
-import { generateJig } from "@/lib/export"
 import {
   PREVIEW_3D_HEIGHT_MAX,
   PREVIEW_3D_HEIGHT_MIN,
 } from "@/modules/design/lib/preview3d/constants"
-import { normalizeDesignColorFields } from "@/modules/design/lib/design/normalizeKeycapColors"
-import { getCurrentLayoutRevision } from "@/modules/design/lib/design/layoutRevision"
 import {
   buildGlobalDistributedColors,
 } from "@/modules/design/lib/design/resolveKeycapAppearance"
@@ -681,62 +677,6 @@ export function DesignCanvas() {
     }),
     [artW, artH, unit, keys],
   )
-
-  // ─── 治具 SVG 生成（autoExport jig 复用） ─────────────
-  const handleGenerateJig = useCallback(async () => {
-    const {
-      templateId: tid,
-      keyboardCasePaint: casePaint,
-      fontFamily,
-      globalKeycapStyle,
-      layers,
-      layerKeycapOverrides,
-      canvasElements: els,
-      assetMap,
-    } = useDesignUIStore.getState()
-
-    const resolvedElements = els.map((el) => {
-      const { assetId, ...rest } = el
-      return { ...rest, src: assetMap[assetId] ?? "" }
-    })
-
-    const design = normalizeDesignColorFields({
-      version: 1,
-      templateId: tid,
-      layoutRevision: getCurrentLayoutRevision(tid),
-      keyboardCasePaint: casePaint,
-      fontFamily,
-      globalKeycapStyle,
-      layers,
-      layerKeycapOverrides,
-      canvasElements: resolvedElements,
-    })
-
-    const blob = await generateJig(design)
-
-    const now = new Date()
-    const pad = (n: number) => String(n).padStart(2, "0")
-    const ts =
-      `${now.getFullYear()}-` +
-      `${pad(now.getMonth() + 1)}-` +
-      `${pad(now.getDate())}-` +
-      `${pad(now.getHours())}` +
-      `${pad(now.getMinutes())}` +
-      `${pad(now.getSeconds())}`
-    const filename = `jig-${tid ?? "custom"}-${ts}.svg`
-
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }, [])
-
-  // ─── autoExport URL 参数自动触发导出（管理员从后台一键导出） ─
-  useAutoExport(getExportParams, handleGenerateJig)
 
   // ─── 单键帽编辑模态框对应的 keyDef ────────────────────
   const editKeyDef = keycapEditTarget

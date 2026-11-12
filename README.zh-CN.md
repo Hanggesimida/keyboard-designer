@@ -65,10 +65,10 @@ keyboard-designer/
 │   ├── ui/                  # 共享 shadcn/ui 组件与样式
 │   ├── eslint-config/       # 共享 ESLint 配置
 │   └── typescript-config/   # 共享 TypeScript 配置
-└── legacy/                  # 已废弃的 NestJS API 与 Docker 编排
+└── artifacts/               # Blender 源文件与视频素材
 ```
 
-仓库里曾有一套 NestJS 全栈后端（鉴权、云端设计、订单支付、管理后台），现已整包保留在 [`legacy/`](legacy/README.zh-CN.md)。默认安装、开发服务器和生产构建都不会加载它。需要时请按该文档自行恢复，没有产品模式开关。
+仓库里曾有一套 NestJS 全栈后端（鉴权、云端设计、订单支付、管理后台）及其前端页面，现已从仓库移除。最后一版全栈代码归档在 git tag `v0-fullstack-archive`。
 
 Web 应用细节见 [`apps/web/README.zh-CN.md`](apps/web/README.zh-CN.md)。
 

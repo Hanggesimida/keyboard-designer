@@ -1,5 +1,0 @@
-export { ProfileStatCard } from "./components/ProfileStatCard"
-export { ProfileSection } from "./components/ProfileSection"
-export { ProfileEmptyState } from "./components/ProfileEmptyState"
-export { profileNavGroups } from "./config"
-export type { ProfileNavItem, ProfileNavGroup } from "./config"

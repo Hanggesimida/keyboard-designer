@@ -64,7 +64,7 @@ apps/web/
 └── public/                     # 图片、显示字体、模型
 ```
 
-登录、个人中心、管理后台、结账等路由仍在 `app/` 下，但会重定向到 `/design`（以及 `/zh/design`）。恢复后端见 [legacy/README.zh-CN.md](../../legacy/README.zh-CN.md)。
+旧的登录、个人中心、管理后台、结账等地址会通过 `next.config.mjs` 重定向到 `/design`（以及 `/zh/design`）。已移除的全栈代码归档在 git tag `v0-fullstack-archive`。
 
 ---
 

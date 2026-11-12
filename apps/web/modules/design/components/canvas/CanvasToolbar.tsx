@@ -30,7 +30,6 @@ import { useDesignUIStore } from "@/modules/design/store/designUiStore"
 import { normalizeDesignColorFields } from "@/modules/design/lib/design/normalizeKeycapColors"
 import { getCurrentLayoutRevision } from "@/modules/design/lib/design/layoutRevision"
 import { generateJig } from "@/lib/export"
-import { ApiError } from "@/lib/api/request"
 import {
   DESIGN_EXPORTED_EVENT,
   NOSAVE_HINT_DISMISSED_KEY,
@@ -232,13 +231,7 @@ export function CanvasToolbar({
       triggerBlobDownload(blob, filename)
     } catch (err) {
       console.error("[CanvasToolbar] 治具 SVG 生成异常:", err)
-      const msg =
-        err instanceof ApiError
-          ? err.message
-          : t("toolbar.jigError")
-      setErrorMsg(
-        err instanceof ApiError ? t("toolbar.jigErrorWithMsg", { msg }) : msg,
-      )
+      setErrorMsg(t("toolbar.jigError"))
     } finally {
       setExporting(null)
     }
