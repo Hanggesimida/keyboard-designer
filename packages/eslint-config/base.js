@@ -11,8 +11,8 @@ import tseslint from "typescript-eslint"
  * */
 export const config = [
   js.configs.recommended,
-  eslintConfigPrettier,
   ...tseslint.configs.recommended,
+  eslintConfigPrettier,
   {
     plugins: {
       turbo: turboPlugin,
