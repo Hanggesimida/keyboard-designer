@@ -54,6 +54,7 @@ function repositoryDirectoryAsset(repositoryPath: string): RepositoryAsset {
 
 export const KEYCAP_GLB_DIRECTORY =
   "apps/web/public/models/keycaps/standard"
+export const MOA_KEYCAP_GLB_DIRECTORY = "apps/web/public/models/keycaps/moa"
 export const CASE_GLB_DIRECTORY = "apps/web/public/models/cases"
 export const BLENDER_DIRECTORY = "artifacts/blender"
 export const LAYOUT_DIRECTORY = "apps/web/modules/design/data/layouts"
@@ -68,6 +69,11 @@ export const keycapGlbAssets: readonly RepositoryAsset[] =
     const repositoryPath = modelPathToRepositoryPath(modelPath)
     return repositoryFileAsset(repositoryPath)
   })
+
+export const moaKeycapGlbAssets: readonly RepositoryAsset[] =
+  KEYCAP_MODEL_PATHS_BY_PROFILE.moa.map((modelPath) =>
+    repositoryFileAsset(modelPathToRepositoryPath(modelPath)),
+  )
 
 const caseAssetsByPath = new Map<
   string,

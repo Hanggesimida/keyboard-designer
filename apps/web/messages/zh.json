@@ -155,7 +155,7 @@
       },
       "assets": {
         "title": "可下载的资产",
-        "body": "标准键帽与外壳 GLB、Blender 源文件、配列 JSON、治具模板和内置字体。",
+        "body": "标准与 MOA 键帽 GLB、外壳 GLB、Blender 源文件、配列 JSON、治具模板和内置字体。",
         "link": "前往项目资产"
       },
       "contribute": {
@@ -221,6 +221,10 @@
       "keycaps": {
         "title": "标准键帽 GLB",
         "description": "设计器 3D 预览使用的标准键帽网格，包含常用行位、尺寸和异形键。"
+      },
+      "moaKeycaps": {
+        "title": "MOA 键帽 GLB",
+        "description": "选择 MOA 键帽造型时 3D 预览使用的等高键帽网格。阶梯键暂无 MOA 模型，预览中以同尺寸普通键帽代替。"
       },
       "cases": {
         "title": "键盘外壳 GLB",

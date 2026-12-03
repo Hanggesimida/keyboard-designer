@@ -155,7 +155,7 @@
       },
       "assets": {
         "title": "Downloadable assets",
-        "body": "Standard keycap and case GLBs, Blender sources, layout JSON, jig templates, and bundled fonts.",
+        "body": "Standard and MOA keycap GLBs, case GLBs, Blender sources, layout JSON, jig templates, and bundled fonts.",
         "link": "Go to project assets"
       },
       "contribute": {
@@ -221,6 +221,10 @@
       "keycaps": {
         "title": "Standard keycap GLB",
         "description": "Standard keycap meshes used by the 3D preview, including common rows, sizes, and special shapes."
+      },
+      "moaKeycaps": {
+        "title": "MOA keycap GLB",
+        "description": "Uniform-height keycap meshes used by the 3D preview when the MOA keycap profile is selected. Stepped keys have no MOA model yet and are previewed with a regular keycap of the same size."
       },
       "cases": {
         "title": "Keyboard case GLB",

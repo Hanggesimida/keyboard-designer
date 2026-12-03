@@ -42,6 +42,8 @@ import {
   layoutAssets,
   MATERIAL_DIRECTORY,
   materialAssets,
+  MOA_KEYCAP_GLB_DIRECTORY,
+  moaKeycapGlbAssets,
   SITE_IMAGE_DIRECTORY,
   siteImageAssets,
   type RepositoryAsset,
@@ -170,6 +172,16 @@ export async function AssetsPage() {
             fileLabel={t("files")}
             icon={<Box className="size-5" aria-hidden="true" />}
             assets={keycapGlbAssets}
+          />
+
+          <AssetSection
+            title={t("moaKeycaps.title")}
+            description={t("moaKeycaps.description")}
+            directoryLabel={t("openDirectory")}
+            directoryUrl={githubTreeUrl(MOA_KEYCAP_GLB_DIRECTORY)}
+            fileLabel={t("files")}
+            icon={<Box className="size-5" aria-hidden="true" />}
+            assets={moaKeycapGlbAssets}
           />
 
           <AssetSection
