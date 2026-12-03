@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Canvas, type RootState } from "@react-three/fiber"
 import {
   ACESFilmicToneMapping,
@@ -35,7 +35,7 @@ function SceneReady({
   onPending: () => void
   onReady?: () => void
 }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     onReady?.()
     return onPending
   }, [onPending, onReady])
@@ -281,6 +281,7 @@ export function Keycap3DPreview({
           showRealism={show3dRealism}
           onToggleRealism={toggleShow3dRealism}
           missingModels={sceneModel.missingModels}
+          substitutedShapes={sceneModel.substitutedShapes}
         />
       </div>
     </Preview3DErrorBoundary>

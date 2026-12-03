@@ -539,6 +539,11 @@
       "materialHint": "仅影响 3D 预览和 3D PNG 导出。",
       "caseMaterial": "外壳材质",
       "keycapMaterial": "键帽材质",
+      "keycapProfile": "键帽造型",
+      "keycapProfiles": {
+        "standard": "标准",
+        "moa": "MOA"
+      },
       "roughness": "粗糙度",
       "metalness": "金属度",
       "transparency": "透明度",
@@ -664,6 +669,7 @@
     },
     "preview3d": {
       "missingModels": "缺失相关模型：",
+      "steppedFallback": "MOA 键帽暂无阶梯键模型，阶梯键已用同尺寸普通键帽代替。",
       "resetView": "复位视角",
       "topView": "俯视键盘",
       "collapse": "收起 3D 预览",

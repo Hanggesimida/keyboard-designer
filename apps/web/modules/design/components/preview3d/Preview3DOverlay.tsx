@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
+import type { KeyShape } from "@/modules/design/types/design"
 
 const PREVIEW_3D_SHELL_STYLE = {
   backgroundColor: "var(--design-preview3d-bg)",
@@ -55,6 +56,8 @@ interface Preview3DOverlayProps {
   onToggleRealism: () => void
   /** 当前布局缺失的期望 GLB 文件名 */
   missingModels?: readonly string[]
+  /** 当前键帽造型缺模、已用同尺寸替代模型显示的 shape */
+  substitutedShapes?: readonly KeyShape[]
 }
 
 /** 3D 预览壳层 overlay：加载态、缺模提示、视角、导出及显示开关 */
@@ -70,9 +73,11 @@ export function Preview3DOverlay({
   showRealism,
   onToggleRealism,
   missingModels = [],
+  substitutedShapes = [],
 }: Preview3DOverlayProps) {
   const t = useTranslations("Design.preview3d")
   const hasMissing = missingModels.length > 0
+  const steppedSubstituted = substitutedShapes.includes("stepped")
 
   return (
     <>
@@ -83,6 +88,11 @@ export function Preview3DOverlay({
           <div className="max-w-full rounded border border-amber-500/40 bg-amber-950/85 px-3 py-2 text-[11px] leading-relaxed text-amber-100 backdrop-blur-sm shadow-sm">
             <span className="font-medium text-amber-50">{t("missingModels")}</span>
             <span className="break-all">{missingModels.join("、")}</span>
+          </div>
+        )}
+        {steppedSubstituted && (
+          <div className="max-w-full rounded border border-amber-500/40 bg-amber-950/85 px-3 py-2 text-[11px] leading-relaxed text-amber-100 backdrop-blur-sm shadow-sm">
+            {t("steppedFallback")}
           </div>
         )}
         <div className="pointer-events-auto flex max-w-full flex-wrap items-center rounded-lg border border-border bg-popover/80 pl-1 pr-2 backdrop-blur-sm">

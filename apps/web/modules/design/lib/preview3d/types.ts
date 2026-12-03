@@ -122,6 +122,11 @@ export interface PreviewSceneModel {
    * 空数组表示全部有真模。
    */
   missingModels: string[]
+  /**
+   * 当前 Profile 缺模、已用同尺寸替代模型显示的 shape（去重排序），
+   * 如 MOA 的阶梯键。
+   */
+  substitutedShapes: KeyShape[]
   /** 按 2D 规则合成的整盘图片图集，由世界 XZ 正交投影。 */
   imageProjectionAtlas: ImageProjectionAtlasSpec
   /**

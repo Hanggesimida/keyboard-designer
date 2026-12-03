@@ -6,7 +6,7 @@ import {
 } from "@/modules/design/lib/design/resolveKeycapAppearance"
 import { keyCentersFromDefs } from "@/modules/design/lib/design/distributeGradientColors"
 import { buildImageProjectionAtlasSpec } from "@/modules/design/lib/design/imageProjection"
-import { normalizeKeyShape } from "@/modules/design/types/design"
+import { normalizeKeyShape, type KeyShape } from "@/modules/design/types/design"
 import { buildLegendDrawList } from "./legendAtlas"
 import { buildKeyboardCase } from "./buildKeyboardCase"
 import { getKeyboardBounds, keyDefToWorld } from "./layoutToWorld"
@@ -43,6 +43,7 @@ export function buildPreviewSceneModel(
   )
 
   const missingSet = new Set<string>()
+  const substitutedShapeSet = new Set<KeyShape>()
 
   const imageProjectionAtlas = buildImageProjectionAtlasSpec({
     elements: designState.canvasElements ?? [],
@@ -80,6 +81,7 @@ export function buildPreviewSceneModel(
       shape,
     }
     const model = resolveKeycapModel(lookup)
+    if (model?.substitutedShape) substitutedShapeSet.add(model.substitutedShape)
     if (!model) {
       const expected = expectedKeycapModelName(lookup)
       if (expected) missingSet.add(expected)
@@ -106,6 +108,7 @@ export function buildPreviewSceneModel(
   })
 
   const missingModels = Array.from(missingSet).sort()
+  const substitutedShapes = Array.from(substitutedShapeSet).sort()
 
   const worldBounds = getKeyboardBounds(flatKeys)
   const bounds = {
@@ -183,6 +186,7 @@ export function buildPreviewSceneModel(
     bounds,
     case: keyboardCase,
     missingModels,
+    substitutedShapes,
     imageProjectionAtlas,
     legendAtlas,
     revision: `${geometryRevision}#${appearanceRevision}#${selectionRevision}#${pressedRevision}#${emphasisRevision}#${missingRevision}#${imageProjectionAtlas.revision}#${legendAtlas.revision}`,

@@ -16,6 +16,10 @@ import {
   type MaterialSettings,
 } from "@/modules/design/lib/design/materials"
 import { useDesignUIStore } from "@/modules/design/store/designUiStore"
+import {
+  KEYCAP_PROFILES,
+  normalizeKeycapProfile,
+} from "@/modules/design/types/design"
 import { PanelSection } from "../../panel-section"
 
 type MaterialParameter = "roughness" | "metalness" | "transparency"
@@ -98,6 +102,39 @@ function MaterialEditor({
   )
 }
 
+function KeycapProfileSelect() {
+  const t = useTranslations("Design.inspector")
+  const keycapProfile = useDesignUIStore((state) => state.keycapProfile)
+  const setKeycapProfile = useDesignUIStore((state) => state.setKeycapProfile)
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label className="text-[11px] font-medium text-sidebar-foreground">
+        {t("keycapProfile")}
+      </Label>
+      <Select
+        value={keycapProfile}
+        onValueChange={(value) => {
+          if (typeof value === "string") {
+            setKeycapProfile(normalizeKeycapProfile(value))
+          }
+        }}
+      >
+        <SelectTrigger size="sm" className="h-8 w-full text-xs shadow-none">
+          <SelectValue>{t(`keycapProfiles.${keycapProfile}`)}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {KEYCAP_PROFILES.map((profile) => (
+            <SelectItem key={profile} value={profile}>
+              {t(`keycapProfiles.${profile}`)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 export function GlobalMaterialSection() {
   const t = useTranslations("Design.inspector")
   const caseMaterial = useDesignUIStore((state) => state.caseMaterial)
@@ -121,6 +158,7 @@ export function GlobalMaterialSection() {
         <p className="text-[11px] leading-relaxed text-muted-foreground">
           {t("materialHint")}
         </p>
+        <KeycapProfileSelect />
         <MaterialEditor
           label={t("caseMaterial")}
           material={caseMaterial}

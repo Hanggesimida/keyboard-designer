@@ -539,6 +539,11 @@
       "materialHint": "Only affects the 3D preview and 3D PNG export.",
       "caseMaterial": "Case material",
       "keycapMaterial": "Keycap material",
+      "keycapProfile": "Keycap profile",
+      "keycapProfiles": {
+        "standard": "Standard",
+        "moa": "MOA"
+      },
       "roughness": "Roughness",
       "metalness": "Metalness",
       "transparency": "Transparency",
@@ -664,6 +669,7 @@
     },
     "preview3d": {
       "missingModels": "Missing models: ",
+      "steppedFallback": "No MOA stepped keycap model yet; stepped keys use a regular keycap of the same size.",
       "resetView": "Reset camera",
       "topView": "Top view",
       "collapse": "Collapse 3D preview",

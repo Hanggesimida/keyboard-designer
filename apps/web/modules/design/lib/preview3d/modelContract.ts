@@ -29,6 +29,8 @@ export interface KeycapModelLookup {
 
 export interface KeycapModelRef {
   path: string
+  /** 该 Profile 缺少此 shape 的模型，已用同尺寸的替代模型；记录原 shape 供上层提示 */
+  substitutedShape?: KeyShape
 }
 
 /** 将布局尺寸格式化为查表 key 片段，如 1、1.25、6.25 */
@@ -57,6 +59,7 @@ function buildRegistryKey(
 
 const MODEL_DIR = "/models/keycaps"
 const STANDARD_MODEL_DIR = `${MODEL_DIR}/standard`
+const MOA_MODEL_DIR = `${MODEL_DIR}/moa`
 
 /**
  * 尺寸族查表：`${w}x${h}|${rowLevel}|${shape}` → GLB 路径。
@@ -85,7 +88,30 @@ const STANDARD_MODEL_REGISTRY: Readonly<Record<string, string>> = {
   "7x1|R1|rect": `${STANDARD_MODEL_DIR}/R1_7u.glb`,
 }
 
-const MOA_MODEL_REGISTRY: Readonly<Record<string, string>> = {}
+const MOA_MODEL_REGISTRY: Readonly<Record<string, string>> = {
+  "1x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_1u.glb`,
+  "1.25x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_1_25u.glb`,
+  "1.5x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_1_5u.glb`,
+  "1.75x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_1_75u.glb`,
+  "2x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2u.glb`,
+  "2.25x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2_25u.glb`,
+  "2.75x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2_75u.glb`,
+  "6.25x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_6_25u.glb`,
+  "7x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_7u.glb`,
+  "1x2|uniform|rect": `${MOA_MODEL_DIR}/MOA_2u_Vertical.glb`,
+  "1.5x2|uniform|iso": `${MOA_MODEL_DIR}/MOA_ISOEnter.glb`,
+}
+
+/**
+ * Profile 缺少某 shape 的模型时，改用同尺寸的替代 shape。
+ * MOA 暂无阶梯键模型：阶梯键用同尺寸普通键帽代替，并由上层提示用户。
+ */
+const SHAPE_FALLBACKS: Readonly<
+  Record<KeycapProfile, Readonly<Partial<Record<KeyShape, KeyShape>>>>
+> = {
+  standard: {},
+  moa: { stepped: "rect" },
+}
 
 const MODEL_REGISTRIES: Readonly<
   Record<KeycapProfile, Readonly<Record<string, string>>>
@@ -170,14 +196,20 @@ export function resolveKeycapModel(
     rowLevel,
     key.shape,
   )
-  const path = MODEL_REGISTRIES[key.profile][registryKey]
-  if (!path) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn(
-        `[Preview3D] 无匹配 GLB 模型，将使用占位键帽: ${key.profile}|${registryKey}（期望 ${expectedKeycapModelName(key) ?? "?"}）`,
-      )
-    }
-    return null
+  const registry = MODEL_REGISTRIES[key.profile]
+  const path = registry[registryKey]
+  if (path) return { path }
+
+  const fallbackShape = SHAPE_FALLBACKS[key.profile][key.shape]
+  const fallbackPath =
+    fallbackShape &&
+    registry[buildRegistryKey(key.profile, key.w, key.h, rowLevel, fallbackShape)]
+  if (fallbackPath) return { path: fallbackPath, substitutedShape: key.shape }
+
+  if (process.env.NODE_ENV === "development") {
+    console.warn(
+      `[Preview3D] 无匹配 GLB 模型，将使用占位键帽: ${key.profile}|${registryKey}（期望 ${expectedKeycapModelName(key) ?? "?"}）`,
+    )
   }
-  return { path }
+  return null
 }
