@@ -23,7 +23,7 @@ import {
   PREVIEW_3D_BG_DARK,
   PREVIEW_3D_BG_LIGHT,
 } from "@/modules/design/lib/preview3d/constants"
-import { MOUSE, type DirectionalLight } from "three"
+import { Matrix4, MOUSE, type DirectionalLight } from "three"
 import {
   computeCameraFitPose,
   computeCameraTopPose,
@@ -49,6 +49,15 @@ import { KeycapMesh } from "./KeycapMesh"
 const SHADOW_FLOOR_GAP_U = 0.015
 const SHADOW_MARGIN_U = 1
 const DARK_STUDIO_BG = "#05070d"
+
+/** 绕 pivot 的 X 轴后仰 tiltRad（键盘坐标 → 世界） */
+function createKeyboardTiltMatrix(pivot: Vec3, tiltRad: number): Matrix4 {
+  const [px, py, pz] = pivot
+  return new Matrix4()
+    .makeTranslation(px, py, pz)
+    .multiply(new Matrix4().makeRotationX(tiltRad))
+    .multiply(new Matrix4().makeTranslation(-px, -py, -pz))
+}
 
 /** 跟随浅色/深色模式设置 WebGL 背景；Three.Color 无法解析 oklch/lab，必须用 hex */
 function ThemeSceneBackground({
@@ -363,6 +372,16 @@ export function Keyboard3DScene({
   const floorY = visibleCase
     ? visibleCase.bounds.min[1] - SHADOW_FLOOR_GAP_U
     : -SHADOW_FLOOR_GAP_U
+  const tiltRad = visibleCase?.tiltRad ?? 0
+  const [pivotX, pivotY, pivotZ] = visibleCase?.position ?? [0, 0, 0]
+  const keyboardMatrix = useMemo(
+    () => createKeyboardTiltMatrix([pivotX, pivotY, pivotZ], tiltRad),
+    [pivotX, pivotY, pivotZ, tiltRad],
+  )
+  const keyboardFromWorld = useMemo(
+    () => keyboardMatrix.clone().invert(),
+    [keyboardMatrix],
+  )
 
   useEffect(() => {
     invalidate()
@@ -389,6 +408,7 @@ export function Keyboard3DScene({
         center={center}
         extents={extents}
         floorY={floorY}
+        keyboardMatrix={keyboardMatrix}
       />
 
       <CameraRig
@@ -401,19 +421,22 @@ export function Keyboard3DScene({
       />
 
       {visibleCase ? (
-        <KeyboardCaseMesh
-          case={visibleCase}
-          materialSettings={caseMaterial}
-          woodMap={woodMap}
-          reflective={showRealism}
-        />
+        <group matrix={keyboardMatrix} matrixAutoUpdate={false}>
+          <KeyboardCaseMesh
+            case={visibleCase}
+            materialSettings={caseMaterial}
+            woodMap={woodMap}
+            reflective={showRealism}
+          />
+        </group>
       ) : null}
 
       <KeycapDecalProvider
         imageAtlas={sceneModel.imageProjectionAtlas}
         legendAtlas={sceneModel.legendAtlas}
+        keyboardFromWorld={keyboardFromWorld}
       >
-        <group>
+        <group matrix={keyboardMatrix} matrixAutoUpdate={false}>
           {sceneModel.keys
             .filter((key) => key.visible)
             .map((key) =>

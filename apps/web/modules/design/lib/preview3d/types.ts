@@ -101,7 +101,9 @@ export interface PreviewCase {
   position: [number, number, number]
   /** 米制 GLB → 1u 世界单位 */
   scale: number
-  /** 包含脚垫与 USB 结构的世界包围盒 */
+  /** 打字角度（弧度）：外壳与键帽一起绕 position 的 X 轴后仰；0 为平放 */
+  tiltRad: number
+  /** 倾斜后包含脚垫与 USB 结构的世界包围盒；min[1] 即桌面高度 */
   bounds: PreviewSceneBounds
   /** 主体涂装，来自全局「键盘颜色」。 */
   bodyPaint: ResolvedPaint

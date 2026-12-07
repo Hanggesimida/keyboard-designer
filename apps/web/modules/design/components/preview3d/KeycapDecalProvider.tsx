@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react"
 import { useThree } from "@react-three/fiber"
-import { CanvasTexture, type Texture } from "three"
+import { CanvasTexture, type Matrix4, type Texture } from "three"
 import type { ImageProjectionAtlasSpec } from "@/modules/design/lib/design/imageProjection"
 import { bakeImageProjectionAtlas } from "@/modules/design/lib/preview3d/bakeImageProjectionAtlas"
 import type { LegendAtlasSpec } from "@/modules/design/lib/preview3d/types"
@@ -35,6 +35,8 @@ export function useSharedDyeSubUniforms(): SharedDyeSubUniforms {
 interface KeycapDecalProviderProps {
   imageAtlas: ImageProjectionAtlasSpec
   legendAtlas: LegendAtlasSpec
+  /** 世界 → 未倾斜键盘坐标；整盘平放时省略 */
+  keyboardFromWorld?: Matrix4
   children: ReactNode
 }
 
@@ -46,6 +48,7 @@ interface KeycapDecalProviderProps {
 export function KeycapDecalProvider({
   imageAtlas,
   legendAtlas,
+  keyboardFromWorld,
   children,
 }: KeycapDecalProviderProps) {
   const shared = useMemo(() => createSharedDyeSubUniforms(), [])
@@ -53,6 +56,15 @@ export function KeycapDecalProvider({
   const gl = useThree((s) => s.gl)
   const imageAtlasRef = useRef(imageAtlas)
   const legendAtlasRef = useRef(legendAtlas)
+
+  useEffect(() => {
+    if (keyboardFromWorld) {
+      shared.uKeyboardFromWorld.value.copy(keyboardFromWorld)
+    } else {
+      shared.uKeyboardFromWorld.value.identity()
+    }
+    invalidate()
+  }, [invalidate, keyboardFromWorld, shared])
 
   useEffect(() => {
     imageAtlasRef.current = imageAtlas

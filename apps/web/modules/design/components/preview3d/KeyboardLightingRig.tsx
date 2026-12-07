@@ -11,6 +11,7 @@ import {
   MathUtils,
   Object3D,
   type InstancedMesh,
+  type Matrix4,
   type MeshBasicMaterial,
 } from "three"
 import {
@@ -508,6 +509,8 @@ interface KeyboardLightingRigProps {
     depth: number
   }
   floorY: number
+  /** 键帽所在的键盘坐标（含打字角度）；背光跟随键帽，底光留在桌面 */
+  keyboardMatrix: Matrix4
 }
 
 /** 底光与键帽背光；动态灯效会按需持续请求渲染帧。 */
@@ -517,6 +520,7 @@ export function KeyboardLightingRig({
   center,
   extents,
   floorY,
+  keyboardMatrix,
 }: KeyboardLightingRigProps) {
   const invalidate = useThree((state) => state.invalidate)
   const glowTexture = useMemo(() => createGlowTexture(), [])
@@ -556,11 +560,13 @@ export function KeyboardLightingRig({
       ) : null}
 
       {backlight.enabled && backlight.intensity > 0 ? (
-        <KeycapBacklight
-          keys={keys}
-          backlight={backlight}
-          glowTexture={glowTexture}
-        />
+        <group matrix={keyboardMatrix} matrixAutoUpdate={false}>
+          <KeycapBacklight
+            keys={keys}
+            backlight={backlight}
+            glowTexture={glowTexture}
+          />
+        </group>
       ) : null}
     </>
   )

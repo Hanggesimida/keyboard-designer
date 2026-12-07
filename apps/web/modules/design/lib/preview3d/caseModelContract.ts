@@ -2,8 +2,13 @@
  * 外壳 GLB 资产契约。
  *
  * - 单位：米；Y-up，X 为宽、Z 为深
- * - 原点：键区中心；资产内 CaseRoot 已包含垂直偏移
+ * - 原点：键区中心、键帽底面所在平面（键盘局部坐标，未倾斜）
  * - localBoundsMeters：包含脚垫与 USB 结构的完整场景 AABB
+ * - typingAngleDeg：整盘（外壳 + 键帽）绕原点 X 轴后仰的角度；0 为平放
+ * - restingYMeters：倾斜后整盘的 Y 范围，min 即桌面高度
+ *
+ * 外壳由 artifacts/blender/keybeds/generate_case.py 批量生成，
+ * 数值取自其 case_contract() 输出；重新生成 GLB 后需同步更新此处。
  *
  * GLB 文件名沿用历史资产 ID（如 ansi-61.glb），与当前模板规范 ID 通过
  * CASE_MODEL_REGISTRY 映射，避免改名导致现有外壳资产失效。
@@ -21,85 +26,82 @@ export interface CaseModelAsset {
     min: CaseModelVec3
     max: CaseModelVec3
   }
+  typingAngleDeg: number
+  restingYMeters: {
+    min: number
+    max: number
+  }
 }
 
 const CASE_DIR = "/models/cases"
-const MIN_Y_METERS = -0.02415
-const MAX_Y_METERS = 0.00213
+const TYPING_ANGLE_DEG = 6.5
 
 function defineCaseAsset(
   assetLayoutId: string,
-  minX: number,
-  maxX: number,
-  minZ: number,
-  maxZ: number,
+  contract: {
+    min: CaseModelVec3
+    max: CaseModelVec3
+    restingMinY: number
+    restingMaxY: number
+  },
 ): CaseModelAsset {
   return {
     path: `${CASE_DIR}/${assetLayoutId}.glb`,
     layoutId: assetLayoutId,
-    localBoundsMeters: {
-      min: [minX, MIN_Y_METERS, minZ],
-      max: [maxX, MAX_Y_METERS, maxZ],
-    },
+    localBoundsMeters: { min: contract.min, max: contract.max },
+    typingAngleDeg: TYPING_ANGLE_DEG,
+    restingYMeters: { min: contract.restingMinY, max: contract.restingMaxY },
   }
 }
 
-const ANSI_60_CASE = defineCaseAsset(
-  "ansi-61",
-  -0.149375,
-  0.149375,
-  -0.05538,
-  0.054125,
-)
-const ANSI_65_CASE = defineCaseAsset(
-  "ansi-68",
-  -0.1589,
-  0.1589,
-  -0.05538,
-  0.054125,
-)
-const ANSI_75_CASE = defineCaseAsset(
-  "ansi-80",
-  -0.1589,
-  0.1589,
-  -0.067286,
-  0.066031,
-)
-const ANSI_75_84_CASE = defineCaseAsset(
-  "ansi-81",
-  -0.1589,
-  0.1589,
-  -0.064905,
-  0.06365,
-)
-const ANSI_TKL_CASE = defineCaseAsset(
-  "ansi-87",
-  -0.180331,
-  0.180331,
-  -0.067286,
-  0.066031,
-)
-const ANSI_104_CASE = defineCaseAsset(
-  "ansi-104",
-  -0.220812,
-  0.220812,
-  -0.067286,
-  0.066031,
-)
-const ANSI_1800_CASE = defineCaseAsset(
-  "ansi-99",
-  -0.189856,
-  0.189856,
-  -0.068495,
-  0.067221,
-)
-const ANSI_108_CASE = defineCaseAsset(
-  "ansi-108",
-  -0.220812,
-  0.220812,
-  -0.067286,
-  0.066031,
-)
+const ANSI_60_CASE = defineCaseAsset("ansi-61", {
+  min: [-0.152375, -0.029722, -0.060225],
+  max: [0.152375, 0.002, 0.057125],
+  restingMinY: -0.024162,
+  restingMaxY: 0.008499,
+})
+const ANSI_65_CASE = defineCaseAsset("ansi-68", {
+  min: [-0.1619, -0.029722, -0.060225],
+  max: [0.1619, 0.002, 0.057125],
+  restingMinY: -0.024162,
+  restingMaxY: 0.008499,
+})
+const ANSI_75_CASE = defineCaseAsset("ansi-80", {
+  min: [-0.1619, -0.032435, -0.072131],
+  max: [0.1619, 0.002, 0.069031],
+  restingMinY: -0.02551,
+  restingMaxY: 0.009847,
+})
+const ANSI_75_84_CASE = defineCaseAsset("ansi-81", {
+  min: [-0.1619, -0.031892, -0.06975],
+  max: [0.1619, 0.002, 0.06665],
+  restingMinY: -0.02524,
+  restingMaxY: 0.009577,
+})
+const ANSI_TKL_CASE = defineCaseAsset("ansi-87", {
+  min: [-0.183331, -0.032435, -0.072131],
+  max: [0.183331, 0.002, 0.069031],
+  restingMinY: -0.02551,
+  restingMaxY: 0.009847,
+})
+const ANSI_104_CASE = defineCaseAsset("ansi-104", {
+  min: [-0.223813, -0.032435, -0.072131],
+  max: [0.223813, 0.002, 0.069031],
+  restingMinY: -0.02551,
+  restingMaxY: 0.009847,
+})
+const ANSI_1800_CASE = defineCaseAsset("ansi-99", {
+  min: [-0.192856, -0.032706, -0.073322],
+  max: [0.192856, 0.002, 0.070222],
+  restingMinY: -0.025645,
+  restingMaxY: 0.009982,
+})
+const ANSI_108_CASE = defineCaseAsset("ansi-108", {
+  min: [-0.223813, -0.032435, -0.072131],
+  max: [0.223813, 0.002, 0.069031],
+  restingMinY: -0.02551,
+  restingMaxY: 0.009847,
+})
 
 /** 以规范模板 ID 为键。 */
 export const CASE_MODEL_REGISTRY: Readonly<Record<string, CaseModelAsset>> = {

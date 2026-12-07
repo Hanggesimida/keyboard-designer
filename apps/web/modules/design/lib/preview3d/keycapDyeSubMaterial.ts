@@ -3,6 +3,7 @@
  * 采样不依赖 mesh UV，按世界坐标平面投影。
  * 图片图集：顶面、斜面和侧壁直接按世界 XZ 采样；UV 出界丢弃。
  * 刻字图集：仅顶面混合，UV 出界丢弃（避免字色糊到侧壁）。
+ * 整盘带打字角度时，先用 uKeyboardFromWorld 把世界坐标还原到未倾斜的键盘坐标再采样。
  */
 
 import {
@@ -11,6 +12,7 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix3,
+  Matrix4,
   MeshPhysicalMaterial,
   SRGBColorSpace,
   type Texture,
@@ -34,6 +36,7 @@ export interface SharedDyeSubUniforms {
   uLegendMap: { value: Texture | null }
   uLegendMatrix: { value: Matrix3 }
   uHasLegend: { value: number }
+  uKeyboardFromWorld: { value: Matrix4 }
 }
 
 export function createSharedDyeSubUniforms(): SharedDyeSubUniforms {
@@ -44,6 +47,7 @@ export function createSharedDyeSubUniforms(): SharedDyeSubUniforms {
     uLegendMap: { value: null },
     uLegendMatrix: { value: new Matrix3() },
     uHasLegend: { value: 0 },
+    uKeyboardFromWorld: { value: new Matrix4() },
   }
 }
 
@@ -72,7 +76,7 @@ const SURFACE_UNIFORMS = new WeakMap<
   MeshPhysicalMaterial,
   KeycapSurfaceUniforms
 >()
-const SHADER_CACHE_KEY = "keycap-dyesub-v6-physical-wood"
+const SHADER_CACHE_KEY = "keycap-dyesub-v7-keyboard-frame"
 
 function materialEnvMapIntensity(presetId: MaterialSettings["presetId"]): number {
   if (presetId === "metal") return 1.2
@@ -142,6 +146,7 @@ export function createKeycapDyeSubMaterial(
     shader.uniforms.uLegendMap = options.shared.uLegendMap
     shader.uniforms.uLegendMatrix = options.shared.uLegendMatrix
     shader.uniforms.uHasLegend = options.shared.uHasLegend
+    shader.uniforms.uKeyboardFromWorld = options.shared.uKeyboardFromWorld
     shader.uniforms.uWoodEnabled = surfaceUniforms.woodEnabled
     shader.uniforms.uWoodMap = surfaceUniforms.woodMap
     shader.uniforms.uWoodScale = surfaceUniforms.woodScale
@@ -150,6 +155,7 @@ export function createKeycapDyeSubMaterial(
     shader.vertexShader = shader.vertexShader.replace(
       "void main() {",
       /* glsl */ `
+uniform mat4 uKeyboardFromWorld;
 varying vec3 vWorldPos_dye;
 varying vec3 vWorldNormal_dye;
 void main() {
@@ -160,8 +166,8 @@ void main() {
       "#include <project_vertex>",
       /* glsl */ `
 #include <project_vertex>
-vWorldPos_dye = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vWorldNormal_dye = normalize(mat3(modelMatrix) * objectNormal);
+vWorldPos_dye = (uKeyboardFromWorld * modelMatrix * vec4(transformed, 1.0)).xyz;
+vWorldNormal_dye = normalize(mat3(uKeyboardFromWorld) * mat3(modelMatrix) * objectNormal);
 `,
     )
 
