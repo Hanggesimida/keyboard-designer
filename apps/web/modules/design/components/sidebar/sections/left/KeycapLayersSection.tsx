@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { CaseSensitive, ChevronDown, ChevronRight, Image as ImageIcon } from "lucide-react"
+import { CaseSensitive, ChevronDown, ChevronRight, Image as ImageIcon, Search, X } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -14,6 +15,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { useDesignUIStore, type KeycapOverride, type Layer } from "@/modules/design/store/designUiStore"
 import { useLayoutKeys } from "@/modules/design/lib/keycap-inspector/layout104Keys"
+import { findHighlightRange, searchKeys } from "@/modules/design/lib/keycap-inspector/keycapSearch"
 import { SectionHeader } from "./LayerPrimitives"
 
 interface KeyDef { keyId: string; label: string }
@@ -21,21 +23,41 @@ interface KeyDef { keyId: string; label: string }
 /** 稳定的空 overrides 对象，避免每次渲染产生新引用导致子组件 memo 失效 */
 const EMPTY_LAYER_OVERRIDES: Record<string, KeycapOverride> = {}
 
+function HighlightedLabel({ text, query }: { text: string; query: string }) {
+  const range = findHighlightRange(text, query)
+  if (!range) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, range[0])}
+      <mark className="rounded-[2px] bg-primary/25 text-inherit">{text.slice(range[0], range[1])}</mark>
+      {text.slice(range[1])}
+    </>
+  )
+}
+
 // ─── 键帽子行 ──────────────────────────────────────────
 interface KeycapSubRowProps {
   keyDef: KeyDef
   isSelected: boolean
+  isCursor: boolean
+  query: string
   hasOverride: boolean
   hasImages: boolean
   onSelect: (shiftKey: boolean) => void
   onEnterEdit: () => void
 }
 
-function KeycapSubRow({ keyDef, isSelected, hasOverride, hasImages, onSelect, onEnterEdit }: KeycapSubRowProps) {
+function KeycapSubRow({ keyDef, isSelected, isCursor, query, hasOverride, hasImages, onSelect, onEnterEdit }: KeycapSubRowProps) {
   const t = useTranslations("Design.layers")
+  const rowRef = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    if (isCursor) rowRef.current?.scrollIntoView({ block: "nearest" })
+  }, [isCursor])
 
   return (
     <li
+      ref={rowRef}
       onClick={(e) => { e.stopPropagation(); onSelect(e.shiftKey) }}
       onDoubleClick={(e) => {
         e.stopPropagation()
@@ -47,10 +69,11 @@ function KeycapSubRow({ keyDef, isSelected, hasOverride, hasImages, onSelect, on
         isSelected
           ? "bg-sidebar-accent text-sidebar-accent-foreground"
           : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+        isCursor && "ring-1 ring-inset ring-primary/50",
       )}
     >
       <span className="min-w-0 flex-1 truncate px-0.5 text-[11px]">
-        {keyDef.label || keyDef.keyId}
+        <HighlightedLabel text={(keyDef.label || keyDef.keyId).replace(/\n/g, " ")} query={query} />
       </span>
       {hasImages && (
         // TooltipProvider 已由父级 KeycapLayerTreeNode 提供，无需每行实例化
@@ -148,6 +171,8 @@ interface KeycapLayerTreeNodeProps {
   layerOverrides: Record<string, KeycapOverride>
   keycapIdsWithImages: Set<string>
   allKeys: KeyDef[]
+  query: string
+  cursorKeyId: string | null
   onActivate: () => void
   onToggleExpand: () => void
   onToggleLabelsHidden: (e: React.MouseEvent) => void
@@ -163,6 +188,8 @@ function KeycapLayerTreeNode({
   layerOverrides,
   keycapIdsWithImages,
   allKeys,
+  query,
+  cursorKeyId,
   onActivate,
   onToggleExpand,
   onToggleLabelsHidden,
@@ -192,6 +219,8 @@ function KeycapLayerTreeNode({
                   key={keyDef.keyId}
                   keyDef={keyDef}
                   isSelected={isActive && selectedKeycapIds.includes(keyDef.keyId)}
+                  isCursor={cursorKeyId === keyDef.keyId}
+                  query={query}
                   hasOverride={Boolean(override)}
                   hasImages={hasImages}
                   onSelect={(shiftKey) => onSelectKeycap(keyDef.keyId, shiftKey)}
@@ -237,6 +266,73 @@ export function KeycapLayersSection() {
     setExpanded((prev) => ({ ...prev, [layerId]: !prev[layerId] }))
   }
 
+  // ── 搜索：inputValue 为输入框显示值，query 为已提交（非输入法组合中）的过滤词
+  const [inputValue, setInputValue] = useState("")
+  const [query, setQuery] = useState("")
+  const [cursorIndex, setCursorIndex] = useState(0)
+  const composingRef = useRef(false)
+  const searching = query.trim() !== ""
+
+  const hits = useMemo(() => (searching ? searchKeys(ALL_KEYS, query) : ALL_KEYS), [ALL_KEYS, query, searching])
+  const cursor = searching && hits.length > 0 ? Math.min(cursorIndex, hits.length - 1) : -1
+  const cursorKeyId = cursor >= 0 ? hits[cursor]!.keyId : null
+  const targetLayerId = activeLayerId ?? layers[0]?.id ?? null
+
+  const updateQuery = (value: string) => {
+    setQuery(value)
+    setCursorIndex(0)
+  }
+
+  const clearSearch = () => {
+    composingRef.current = false
+    setInputValue("")
+    updateQuery("")
+  }
+
+  // 切换模板后键位集合变化，旧搜索词不再有意义
+  const [searchedKeys, setSearchedKeys] = useState(ALL_KEYS)
+  if (searchedKeys !== ALL_KEYS) {
+    setSearchedKeys(ALL_KEYS)
+    setInputValue("")
+    setQuery("")
+    setCursorIndex(0)
+  }
+
+  const selectHit = (keyId: string, additive: boolean) => {
+    if (!targetLayerId) return
+    setActiveLayer(targetLayerId)
+    if (additive) toggleKeycapSelection(keyId)
+    else setSelectedKeycapIds([keyId])
+  }
+
+  const selectAllHits = () => {
+    if (!targetLayerId || hits.length === 0) return
+    setActiveLayer(targetLayerId)
+    setSelectedKeycapIds(hits.map((k) => k.keyId))
+  }
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || composingRef.current) return
+    if (e.key === "Escape") {
+      if (inputValue) {
+        e.preventDefault()
+        e.stopPropagation()
+        clearSearch()
+      }
+      return
+    }
+    if (!searching || hits.length === 0) return
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault()
+      const step = e.key === "ArrowDown" ? 1 : -1
+      setCursorIndex((Math.max(cursor, 0) + step + hits.length) % hits.length)
+    } else if (e.key === "Enter") {
+      e.preventDefault()
+      if (e.ctrlKey || e.metaKey) selectAllHits()
+      else if (cursorKeyId) selectHit(cursorKeyId, e.shiftKey)
+    }
+  }
+
   const keycapIdsWithImages = useMemo(() => {
     const ids = new Set<string>()
     for (const el of canvasElements) {
@@ -263,17 +359,80 @@ export function KeycapLayersSection() {
           {t("noKeycapLayers")}
         </p>
       )}
+      {layers.length > 0 && (
+        <div className="flex flex-col gap-1 px-1 pb-1">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              value={inputValue}
+              onChange={(e) => {
+                const value = e.target.value
+                setInputValue(value)
+                if (!composingRef.current) updateQuery(value)
+              }}
+              onCompositionStart={() => { composingRef.current = true }}
+              onCompositionEnd={(e) => {
+                composingRef.current = false
+                updateQuery(e.currentTarget.value)
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={t("searchPlaceholder")}
+              title={t("searchShortcuts")}
+              aria-label={t("searchPlaceholder")}
+              spellCheck={false}
+              autoComplete="off"
+              className="h-6 rounded-md pl-6 pr-6 text-[11px] md:text-[11px]"
+            />
+            {inputValue && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent"
+                title={t("searchClear")}
+                onClick={clearSearch}
+              >
+                <X className="size-3" />
+              </Button>
+            )}
+          </div>
+          {searching && (
+            <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+              <span className="min-w-0 truncate">
+                {hits.length === 0
+                  ? t("searchNoResult")
+                  : t("searchResultCount", { count: hits.length })}
+                {selectedKeycapIds.length > 0 && ` · ${t("searchSelectedCount", { count: selectedKeycapIds.length })}`}
+              </span>
+              {hits.length > 1 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="h-5 shrink-0 px-1.5 text-[10px]"
+                  onClick={selectAllHits}
+                >
+                  {t("selectAllMatches")}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex flex-col gap-px">
         {layers.map((layer) => (
           <KeycapLayerTreeNode
             key={layer.id}
             layer={layer}
             isActive={layer.id === activeLayerId}
-            isExpanded={Boolean(expanded[layer.id])}
+            isExpanded={searching || Boolean(expanded[layer.id])}
             selectedKeycapIds={selectedKeycapIds}
             layerOverrides={layerKeycapOverrides[layer.id] ?? EMPTY_LAYER_OVERRIDES}
             keycapIdsWithImages={keycapIdsWithImages}
-            allKeys={ALL_KEYS}
+            allKeys={hits}
+            query={query}
+            cursorKeyId={layer.id === targetLayerId ? cursorKeyId : null}
             onActivate={() => { setActiveLayer(layer.id); clearSelection() }}
             onToggleExpand={() => toggleExpanded(layer.id)}
             onToggleLabelsHidden={(e) => { e.stopPropagation(); toggleLayerLabelsHidden(layer.id) }}
