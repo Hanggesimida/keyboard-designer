@@ -84,6 +84,7 @@ const STANDARD_MODEL_REGISTRY: Readonly<Record<string, string>> = {
   "1x2|R1|rect": `${STANDARD_MODEL_DIR}/R1_2u_Vertical.glb`,
   "1x2|R3|rect": `${STANDARD_MODEL_DIR}/R2-R3_2u_Vertical.glb`,
   "1.5x2|R1|iso": `${STANDARD_MODEL_DIR}/R2-R3_ISOEnter.glb`,
+  "6x1|R1|rect": `${STANDARD_MODEL_DIR}/R1_6u.glb`,
   "6.25x1|R1|rect": `${STANDARD_MODEL_DIR}/R1_6_25u.glb`,
   "7x1|R1|rect": `${STANDARD_MODEL_DIR}/R1_7u.glb`,
 }
@@ -96,6 +97,7 @@ const MOA_MODEL_REGISTRY: Readonly<Record<string, string>> = {
   "2x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2u.glb`,
   "2.25x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2_25u.glb`,
   "2.75x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_2_75u.glb`,
+  "6x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_6u.glb`,
   "6.25x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_6_25u.glb`,
   "7x1|uniform|rect": `${MOA_MODEL_DIR}/MOA_7u.glb`,
   "1x2|uniform|rect": `${MOA_MODEL_DIR}/MOA_2u_Vertical.glb`,
