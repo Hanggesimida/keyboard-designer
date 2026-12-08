@@ -60,4 +60,30 @@ describe("MOA keycap models", () => {
       path: "/models/keycaps/standard/R2_1_75u_Stepped.glb",
     })
   })
+
+  it("resolves 6U spacebars to their own models for both profiles", () => {
+    const cases = [
+      {
+        profile: "standard",
+        rowLevel: "R1",
+        path: "/models/keycaps/standard/R1_6u.glb",
+      },
+      {
+        profile: "moa",
+        rowLevel: "R1",
+        path: "/models/keycaps/moa/MOA_6u.glb",
+      },
+    ] as const
+    for (const { profile, rowLevel, path } of cases) {
+      const model = resolveKeycapModel({
+        profile,
+        w: 6,
+        h: 1,
+        rowLevel,
+        shape: "rect",
+      })
+      expect(model).toEqual({ path })
+      expect(existsSync(`${PUBLIC_DIR}${path}`), path).toBe(true)
+    }
+  })
 })
